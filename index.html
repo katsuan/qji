@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja" data-ls-dark="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>くじ｜くじ引き・あみだ・ルーレット</title>
+<meta name="description" content="くじ（Qji）。くじ引き・あみだくじ・ルーレット・サイコロ・コイン・数字・会話のお題・罰ゲーム・絵文字・ワードウルフ・ふたりでことば探しを、その場で公平に決めて、カードで送れます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="くじ（Qji）">
+<meta property="og:title" content="くじ｜くじ引き・あみだ・ルーレット">
+<meta property="og:description" content="当番・順番・チーム分け・お題・罰ゲームを、その場で公平に決めて、カードで送れます。">
+<meta property="og:url" content="https://katsuan.github.io/qji/">
+<meta property="og:image" content="https://katsuan.github.io/qji/ogp.png?v=20261019">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="くじ（Qji）：くじ引き・あみだ・ルーレット・お題・罰ゲーム">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fff4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1416" media="(prefers-color-scheme: dark)">
+<!-- アイコン・ロゴ・OGP は tools/icon.py で作る -->
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<!-- Q キット（おくるんの共通部品）。色と字は style.css の :root で、くじの色に -->
+<link rel="stylesheet" href="https://katsuan.github.io/oqrn/shared/ui.css?v=20261117232934">
+<link rel="stylesheet" href="style.css?v=202612312241">
+</head>
+<body>
+<main class="ls-page ls-stack">
+  <!-- 見出しの行：アイコン＋名前（左）と横長のロゴ（右）。ほかのツール（さくせん盤・キロっく・ひっくり）と同じ形 -->
+  <header class="ls-brand">
+    <h1 class="ls-brand-name"><img class="ls-brand-icon" src="icon.svg" alt="" width="30" height="30">くじ</h1>
+    <img class="ls-brand-logo" src="logo.svg" alt="Qji" width="40" height="28">
+  </header>
+  <p class="ls-brand-copy">迷ったら、くじで決めよう</p>
+
+  <!-- 決め方（モード）。押すと下の入力が切り替わる -->
+  <nav id="modes" class="modes tool-only" aria-label="決め方"></nav>
+
+  <section id="form" class="ls-panel tool-only" aria-live="polite"></section>
+
+  <!-- ヒミツで引く：引いた人にも結果を見せず、受け取った人が「ひらく」を押すまで伏せておく -->
+  <label id="secretField" class="secret tool-only"><input id="secretToggle" type="checkbox"><span class="secret-title"><span class="ls-icon" data-icon="eye-off" aria-hidden="true"></span>ヒミツで引く</span><small>結果を見ずにカードで送り、みんなで「ひらく」</small></label>
+  <!-- まだ引けないときの理由（入力のすぐ下に赤い文字で） -->
+  <p id="drawError" class="ls-hint is-error tool-only" role="alert" hidden></p>
+  <button id="drawButton" class="draw tool-only" type="button"><span class="ls-icon" data-icon="ticket" aria-hidden="true"></span><span id="drawLabel">引く！</span></button>
+
+  <!-- 結果。確かめるリンクで開いたときは、上に「同じ条件で引き直した結果」と出す -->
+  <section id="result" class="ls-panel result" hidden>
+    <p id="verifyNote" class="verify-note" hidden></p>
+    <div id="resultBody"></div>
+    <p id="seedNote" class="seed-note"></p>
+    <div class="actions">
+      <!-- 共有のしかた：結果を見せるか、ヒミツのまま送るか（下の3つのボタンすべてに効く） -->
+      <div id="shareChoice" class="ls-field" role="group" aria-labelledby="shareChoiceLabel" hidden>
+        <span id="shareChoiceLabel" class="ls-label">共有のしかた</span>
+        <div class="ls-chips">
+          <button type="button" class="ls-chip" data-share="open">結果を見せる</button>
+          <button type="button" class="ls-chip" data-share="secret">結果はヒミツ</button>
+        </div>
+      </div>
+      <a id="sendButton" class="ls-button is-block line is-oqrn" href="#">カードでおくるん</a>
+      <button id="copyButton" class="ls-button is-block" type="button"><span class="ls-icon" data-icon="link" aria-hidden="true"></span>確かめるリンクをコピー</button>
+      <button id="qrButton" class="ls-button is-block" type="button"><span class="ls-icon" data-icon="qr-code" aria-hidden="true"></span>確かめるQRコードを出す</button>
+      <a class="ls-button is-block result-page-only" href="./"><span class="ls-icon" data-icon="ticket" aria-hidden="true"></span>新しくくじを引く</a>
+    </div>
+    <p id="status" class="status" role="status"></p>
+  </section>
+
+  <details class="ls-fold about tool-only">
+    <summary><span class="ls-fold-icon ls-icon" data-icon="search" aria-hidden="true"></span>公平に決まる仕組み</summary>
+    <div class="ls-fold-body">
+    <p>引くたびに、ランダムな「タネ」（数字）を1つ作り、そのタネと入れた名前などから結果を決めます。</p>
+    <p>「確かめるリンク」を開くと、同じタネと同じ条件でもう一度引き直すので、だれが開いても必ず同じ結果になります。あとから都合よく引き直していないことを、みんなで確かめられます。</p>
+    </div>
+  </details>
+
+  <!-- 「📤 くじを紹介する」：おくるんで紹介カードを送る窓口（oqrn/shared/tool-share.js。中身は oqrn/data/hub-links.json） -->
+  <div data-tool-share></div>
+</main>
+
+<!-- おくるんのカードの入口（LIFF ID とカードの URL は oqrn の shared/oqrn.js に1か所） -->
+<script src="https://katsuan.github.io/oqrn/shared/oqrn.js?v=20261117232934"></script>
+<!-- Q キットの動き（トーストなど） -->
+<script src="https://katsuan.github.io/oqrn/shared/ui.js?v=20261117232934" defer></script>
+<script type="module" src="app.js?v=202612312241"></script>
+<script src="https://katsuan.github.io/oqrn/shared/tool-share.js?v=20261117232934" data-tool="qji" defer></script>
+<!-- 電波がなくても開けるように（sw.js） -->
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});</script>
+</body>
+</html>
